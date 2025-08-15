@@ -1,0 +1,109 @@
+# Dependencies
+node_modules
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files - NEVER COMMIT THESE
+.env*.local
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Sensitive files
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.json
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+logs
+*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Temporary folders
+.tmp
+.temp
+
+# Large files and binaries
+*.node
+*.dylib
+*.so
+*.dll
+
+# Video files
+*.mp4
+*.mov
+*.avi
+*.webm
+*.mkv
+*.flv
+*.wmv
+*.m4v
+
+# Audio files
+*.mp3
+*.wav
+*.flac
+*.aac
+*.ogg
+*.wma
+
+# Image files (large)
+*.psd
+*.raw
+*.tiff
+*.bmp
+
+# Archive files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Database files
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Test assets
+src/test_assets/
+test_assets/
+generated_videos/
+uploaded_images/

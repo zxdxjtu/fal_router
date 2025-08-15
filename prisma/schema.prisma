@@ -1,0 +1,167 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // OAuth accounts
+  accounts Account[]
+  sessions Session[]
+
+  // User generations
+  generations Generation[]
+  credits     Int          @default(100) // Free credits for new users
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+enum GenerationType {
+  TEXT_TO_IMAGE
+  TEXT_TO_VIDEO
+  IMAGE_TO_VIDEO
+  MULTI_IMAGE_VIDEO
+  STORYBOARD
+}
+
+enum GenerationStatus {
+  PENDING
+  IN_QUEUE
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model Generation {
+  id          String           @id @default(cuid())
+  userId      String           @map("user_id")
+  type        GenerationType
+  status      GenerationStatus @default(PENDING)
+  
+  // Input parameters
+  prompt      String
+  negativePrompt String?       @map("negative_prompt")
+  model       String           // FAL model identifier
+  
+  // Image-specific inputs
+  imageUrl    String?          @map("image_url")
+  imageUrls   String?          @map("image_urls") // JSON string of URLs for multi-image video
+  
+  // Generation parameters
+  width       Int?
+  height      Int?
+  duration    Float?           // Video duration in seconds
+  fps         Int?             // Frames per second
+  seed        Int?
+  steps       Int?
+  guidance    Float?           @map("guidance_scale")
+  
+  // FAL-specific
+  falRequestId String?         @map("fal_request_id")
+  falEndpoint  String?         @map("fal_endpoint")
+  
+  // Output
+  outputUrls   String?         @map("output_urls") // JSON string of output URLs
+  thumbnailUrl String?         @map("thumbnail_url")
+  metadata     Json?           // Additional metadata from FAL response
+  
+  // Error handling
+  error        String?
+  errorCode    String?         @map("error_code")
+  retryCount   Int             @default(0) @map("retry_count")
+  
+  // Cost tracking
+  creditsCost  Int             @default(0) @map("credits_cost")
+  
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+  completedAt  DateTime?       @map("completed_at")
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+  @@map("generations")
+}
+
+model ModelConfig {
+  id              String   @id @default(cuid())
+  falEndpoint     String   @unique @map("fal_endpoint")
+  name            String
+  description     String?
+  category        GenerationType
+  isActive        Boolean  @default(true) @map("is_active")
+  
+  // Pricing
+  baseCost        Int      @map("base_cost") // Credits per generation
+  
+  // Parameters
+  supportedSizes  String   @map("supported_sizes") // JSON string: ["square", "landscape", "portrait"]
+  maxDuration     Float?   @map("max_duration") // For video models
+  maxResolution   String?  @map("max_resolution") // "1024x1024"
+  
+  // Model limits
+  maxPromptLength Int      @default(1000) @map("max_prompt_length")
+  minSteps        Int      @default(1) @map("min_steps")
+  maxSteps        Int      @default(50) @map("max_steps")
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  
+  @@map("model_configs")
+}

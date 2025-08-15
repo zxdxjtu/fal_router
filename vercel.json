@@ -1,0 +1,16 @@
+{
+  "build": {
+    "env": {
+      "FAL_KEY": "@fal_key"
+    }
+  },
+  "env": {
+    "FAL_KEY": "@fal_key"
+  },
+  "functions": {
+    "src/app/api/fal/**/*.ts": {
+      "maxDuration": 60
+    }
+  },
+  "regions": ["sfo1", "iad1"]
+}
